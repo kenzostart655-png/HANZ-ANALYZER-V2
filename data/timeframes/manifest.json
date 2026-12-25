@@ -1,0 +1,100 @@
+{
+  "app": "HANZ ANALYZER V2.0",
+  "dataset": "EURUSD historical OHLC",
+  "schema": [
+    "time",
+    "open",
+    "high",
+    "low",
+    "close"
+  ],
+  "timeframes": {
+    "M1": {
+      "file": "historical_M1.json",
+      "count": 774648,
+      "first": "2024-01-01 17:00:00",
+      "last": "2026-09-30 23:58:00",
+      "source": "hanz_multi_year/all_history.csv",
+      "size_bytes": 70145209,
+      "validation": "passed"
+    },
+    "M5": {
+      "file": "historical_M5.json",
+      "count": 153126,
+      "first": "2024-01-01 17:00:00",
+      "last": "2026-09-30 23:50:00",
+      "source": "hanz_multi_year/eurusd_m5.csv",
+      "size_bytes": 13865109,
+      "validation": "passed"
+    },
+    "M15": {
+      "file": "historical_M15.json",
+      "count": 49887,
+      "first": "2024-01-01 17:00:00",
+      "last": "2026-09-30 23:30:00",
+      "source": "hanz_multi_year/eurusd_m15.csv",
+      "size_bytes": 4517023,
+      "validation": "passed"
+    },
+    "M30": {
+      "file": "historical_M30.json",
+      "count": 25950,
+      "first": "2024-01-01 17:00:00",
+      "last": "2026-09-30 23:30:00",
+      "source": "aggregated from M1",
+      "size_bytes": 2349536,
+      "validation": "passed"
+    },
+    "H1": {
+      "file": "historical_H1.json",
+      "count": 11685,
+      "first": "2024-01-01 19:00:00",
+      "last": "2026-09-30 22:00:00",
+      "source": "hanz_multi_year/eurusd_h1.csv",
+      "size_bytes": 1057922,
+      "validation": "passed"
+    },
+    "H4": {
+      "file": "historical_H4.json",
+      "count": 3348,
+      "first": "2024-01-01 16:00:00",
+      "last": "2026-09-30 20:00:00",
+      "source": "aggregated from M1",
+      "size_bytes": 303049,
+      "validation": "passed"
+    },
+    "D1": {
+      "file": "historical_D1.json",
+      "count": 652,
+      "first": "2024-01-01",
+      "last": "2026-09-30",
+      "source": "existing historical_daily.json",
+      "size_bytes": 53116,
+      "validation": "passed"
+    },
+    "W1": {
+      "file": "historical_W1.json",
+      "count": 110,
+      "first": "2024-01-01 00:00:00",
+      "last": "2026-09-28 00:00:00",
+      "source": "aggregated from M1",
+      "size_bytes": 9953,
+      "validation": "passed"
+    },
+    "MN": {
+      "file": "historical_MN.json",
+      "count": 25,
+      "first": "2024-01-01 00:00:00",
+      "last": "2026-09-01 00:00:00",
+      "source": "aggregated from M1",
+      "size_bytes": 2263,
+      "validation": "passed"
+    }
+  },
+  "data_notes": {
+    "timezone": "Source timezone has not been verified",
+    "volume": "Omitted because source volume values are zero",
+    "missing_intervals": "No synthetic candles were inserted",
+    "purpose": "Descriptive historical visualization only"
+  }
+}

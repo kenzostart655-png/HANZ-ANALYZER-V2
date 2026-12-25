@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080f20">
+<meta name="description" content="HANZ ANALYZER - penyajian informasi historis secara deskriptif.">
+<link rel="manifest" href="./manifest.json">
+<title>HANZ ANALYZER V2.0</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#080f20;
+  --panel:#10213b;
+  --panel2:#0d1930;
+  --line:#294766;
+  --text:#e8f2ff;
+  --muted:#91aac5;
+  --accent:#39dfff;
+  --green:#24e6a3;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+header{
+  padding:18px;
+  background:var(--panel2);
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+.logo{
+  color:var(--accent);
+  font-weight:800;
+  letter-spacing:2px;
+}
+header h1{font-size:21px;margin:8px 0}
+header small{color:var(--muted)}
+main{
+  max-width:760px;
+  margin:auto;
+  padding:16px 16px 100px;
+}
+.notice{
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--panel2);
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+}
+h2{font-size:22px;margin:22px 0 6px}
+.description{color:var(--muted);font-size:13px;line-height:1.6}
+.dashboardGrid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:12px;
+  margin:18px 0;
+}
+.dashCard{
+  padding:17px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:linear-gradient(145deg,#112c4b,#0b172b);
+}
+.dashCard span{
+  color:var(--accent);
+  font-size:11px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+.dashCard h3{font-size:16px;margin:10px 0}
+.dashCard p{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+  margin:0;
+}
+.statusRow{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin:14px 0;
+  font-size:12px;
+  color:var(--muted);
+}
+#navigation{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  z-index:10;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:5px;
+  padding:9px;
+  padding-bottom:max(9px,env(safe-area-inset-bottom));
+  background:#0b1729;
+  border-top:1px solid var(--line);
+}
+#navigation button{
+  min-width:0;
+  border:1px solid transparent;
+  border-radius:11px;
+  padding:10px 3px;
+  background:transparent;
+  color:var(--muted);
+  font-size:10px;
+  text-align:center;
+}
+#navigation button.active{
+  color:white;
+  background:#153c68;
+  border-color:#48a7ff;
+}
+#navigation button .navIcon{
+  display:block;
+  font-size:19px;
+  margin-bottom:5px;
+}
+button:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+[hidden]{display:none!important}
+footer{
+  color:var(--muted);
+  font-size:11px;
+  text-align:center;
+  padding:22px 5px;
+}
+@media(min-width:520px){
+  .dashboardGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #navigation{
+    position:static;
+    max-width:760px;
+    margin:12px auto;
+    border:1px solid var(--line);
+    border-radius:14px;
+    grid-template-columns:repeat(7,minmax(0,1fr));
+  }
+  main{padding-bottom:30px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
+}
+
+
+/* MT5-INSPIRED HISTORICAL CHART POLISH */
+#hanzTimeframes {
+  display:flex;
+  flex-wrap:nowrap !important;
+  gap:6px;
+  overflow-x:auto;
+  padding:5px 1px 9px;
+  scrollbar-width:thin;
+}
+#hanzTimeframes .hanz-timeframe {
+  flex:0 0 auto;
+  min-width:43px;
+  padding:8px 11px;
+  border:1px solid #29445e;
+  border-radius:7px;
+  background:#101d2b;
+  color:#a9bfd3;
+  font-size:11px;
+  font-weight:700;
+}
+#hanzTimeframes .hanz-timeframe.active {
+  border-color:#27bfff;
+  background:#123653;
+  color:#eaf7ff;
+  box-shadow:0 0 8px rgba(39,191,255,.22);
+}
+#hanzChartWrap {
+  overflow:hidden;
+  border:1px solid #203b56;
+  border-radius:9px;
+  background:#080f19;
+}
+#hanzHistoricalChart {
+  display:block;
+  width:100%;
+  height:290px !important;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">♛ HANZ ANALYZER</div>
+  <h1>Historical Information Analyzer</h1>
+  <small>Version 2.0 · Descriptive Information System</small>
+</header>
+
+<nav id="navigation" aria-label="Navigasi halaman"></nav>
+
+<main>
+  <div class="notice">
+    HANZ ANALYZER menyajikan informasi historis dan data yang diterima secara deskriptif.
+    Bukan alat sinyal, prediksi, rekomendasi, atau eksekusi transaksi.
+  </div>
+
+  <div class="statusRow">
+    <span id="connectionStatus">MODE: OFFLINE / BELUM TERHUBUNG</span>
+    <span id="dataTimestamp">DATA: BELUM DIPERBARUI</span>
+  </div>
+
+  <h2 id="pageTitle">Dashboard</h2>
+  <p class="description" id="pageDescription">
+    Halaman utama HANZ ANALYZER V2.0.
+  </p>
+
+  <section id="dashboardPanel">
+    <div class="dashboardGrid">
+      <article class="dashCard">
+        <span>01 · Archive</span>
+        <h3>Historical Data Archive</h3>
+        <p>Dokumentasi dan penyimpanan informasi historis.</p>
+      </article>
+      <article class="dashCard">
+        <span>02 · Visualization</span>
+        <h3>Historical Visualization</h3>
+        <p>Penyajian data historis melalui grafik deskriptif.</p>
+      </article>
+      <article class="dashCard">
+        <span>03 · Dataset</span>
+        <h3>Dataset Information</h3>
+        <p>Identitas, format, dan periode dataset.</p>
+      </article>
+      <article class="dashCard">
+        <span>04 · Quality</span>
+        <h3>Data Quality</h3>
+        <p>Dokumentasi kelengkapan dan konsistensi data.</p>
+      </article>
+      <article class="dashCard">
+        <span>Archive Data Status</span>
+        <h3>Historical Archive Available</h3>
+        <p>Periode arsip: 1 Januari 2024 – 30 September 2026.</p>
+        <p style="margin-top:8px">Sumber: arsip OHLC lokal. Bukan harga pasar terkini.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="archivePanel" hidden>
+    <div class="dashboardGrid">
+      <article class="dashCard">
+        <span>Archive Identity</span>
+        <h3>Historical Archive</h3>
+        <p>Ruang dokumentasi data dan arsip historis.</p>
+      </article>
+      <article class="dashCard">
+        <span>Preservation</span>
+        <h3>Archive Preservation</h3>
+        <p>Informasi pemeliharaan dan identitas berkas.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="visualizationPanel" hidden>
+    <div class="dashboardGrid">
+      <article class="dashCard">
+        <span>Historical Chart</span>
+        <h3>Historical Data</h3>
+        <p>Grafik OHLC dari arsip lokal.</p>
+        <div id="hanzTimeframes" style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0">
+          <button type="button" class="hanz-timeframe" data-timeframe="M1">M1</button>
+          <button type="button" class="hanz-timeframe" data-timeframe="M5">M5</button>
+          <button type="button" class="hanz-timeframe" data-timeframe="M15">M15</button>
+          <button type="button" class="hanz-timeframe" data-timeframe="M30">M30</button>
+          <button type="button" class="hanz-timeframe" data-timeframe="H1">H1</button>
+          <button type="button" class="hanz-timeframe" data-timeframe="H4">H4</button>
+          <button type="button" class="hanz-timeframe active" data-timeframe="D1">D1</button>
+          <button type="button" class="hanz-timeframe" data-timeframe="W1">W1</button>
+          <button type="button" class="hanz-timeframe" data-timeframe="MN">MN</button>
+        </div>
+        <div id="hanzChartWrap" style="position:relative;width:100%;touch-action:pan-y">
+          <canvas id="hanzHistoricalChart" height="260"
+            style="display:block;width:100%;height:260px"></canvas>
+          <div id="hanzChartTooltip" hidden
+            style="position:absolute;z-index:5;top:8px;left:8px;padding:9px 11px;border:1px solid #42617a;border-radius:9px;background:#101d2b;color:#eaf4ff;font:12px/1.6 monospace;pointer-events:auto;box-shadow:0 4px 16px #0008">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px">
+              <strong style="font-size:13px;letter-spacing:.5px">OHLC · HISTORICAL</strong>
+              <button id="hanzChartClose" type="button" style="padding:4px 8px;border:1px solid #42617a;border-radius:6px;background:#172b40;color:#eaf4ff;font-size:11px">TUTUP ×</button>
+            </div>
+            <div id="hanzChartOhlc" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:190px"></div>
+          </div>
+        </div>
+        <p id="chartStatus">Chart historis belum dimuat.</p>
+        <p id="chartMeta">Menunggu data lokal.</p>
+      </article>
+      <article class="dashCard">
+        <span>Online Data</span>
+        <h3>Live Data Connection</h3>
+        <p>Area ini akan menampilkan data online yang benar-benar diterima dari sumber terverifikasi.</p>
+        <p id="liveChartStatus">Sumber online belum dipilih.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="datasetPanel" hidden>
+    <div class="dashboardGrid">
+      <article class="dashCard">
+        <span>Dataset Identity</span>
+        <h3>Historical Daily JSON</h3>
+        <p>Format: JSON · Kolom: time, open, high, low, close.</p>
+        <p>Jumlah arsip: 652 candle harian.</p>
+        <p>Periode: 2024-01-01 sampai 2026-09-30.</p>
+      </article>
+      <article class="dashCard">
+        <span>Data Context</span>
+        <h3>Source Information</h3>
+        <p>Informasi sumber dan batas data perlu dicatat secara terpisah.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="qualityPanel" hidden>
+    <div class="dashboardGrid">
+      <article class="dashCard">
+        <span>Quality Documentation</span>
+        <h3>Data Completeness</h3>
+        <p>Pemeriksaan kelengkapan kolom dan nilai OHLC.</p>
+      </article>
+      <article class="dashCard">
+        <span>Timestamp</span>
+        <h3>Data Consistency</h3>
+        <p>Pemeriksaan format waktu, urutan, dan duplikasi.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="reportsPanel" hidden>
+    <div class="dashboardGrid">
+      <article class="dashCard">
+        <span>Reports</span>
+        <h3>Descriptive Reports</h3>
+        <p>Ringkasan identitas dataset, periode, dan hasil pemeriksaan.</p>
+      </article>
+      <article class="dashCard">
+        <span>Limitations</span>
+        <h3>Report Context</h3>
+        <p>Laporan tidak menyatakan prediksi atau hasil masa depan.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="aboutPanel" hidden>
+    <div class="dashboardGrid">
+      <article class="dashCard">
+        <span>Application Identity</span>
+        <h3>HANZ ANALYZER V2.0</h3>
+        <p>Mobile-first historical information presentation.</p>
+      </article>
+      <article class="dashCard">
+        <span>Scope</span>
+        <h3>Descriptive Only</h3>
+        <p>Tanpa sinyal, prediksi, rekomendasi, maupun eksekusi transaksi.</p>
+      </article>
+      <article class="dashCard">
+        <span>Audio Experience</span>
+        <h3>HANZ SOUND SYSTEM</h3>
+        <p id="hanzSoundStatus">Status: Siap diuji.</p>
+        <button type="button" id="hanzTestSoundButton">TEST SOUND 🔊</button>
+      </article>
+    </div>
+  </section>
+
+  <footer>HANZ ANALYZER · V2.0 · DESCRIPTIVE INFORMATION</footer>
+</main>
+
+<script src="./js/hanz-sound.js"></script>
+<script src="./js/historical-chart.js"></script>
+<script>
+const pages=[
+  ["Dashboard","Halaman utama dan ringkasan aplikasi.","⌂","dashboardPanel"],
+  ["Archive","Dokumentasi arsip historis.","▤","archivePanel"],
+  ["Chart","Visualisasi data historis dan status data online.","◫","visualizationPanel"],
+  ["Dataset","Identitas, format, dan periode dataset.","▦","datasetPanel"],
+  ["Quality","Pemeriksaan kelengkapan dan konsistensi data.","✓","qualityPanel"],
+  ["Reports","Laporan deskriptif.","▧","reportsPanel"],
+  ["Settings","Pengaturan dan informasi aplikasi.","⚙","aboutPanel"]
+];
+
+const navigation=document.getElementById("navigation");
+const title=document.getElementById("pageTitle");
+const description=document.getElementById("pageDescription");
+
+pages.forEach((page,index)=>{
+  const button=document.createElement("button");
+  button.type="button";
+  button.innerHTML='<span class="navIcon" aria-hidden="true">'+page[2]+'</span>'+page[0];
+  button.setAttribute("aria-label","Buka halaman "+page[0]);
+  button.setAttribute("aria-current","false");
+
+  button.addEventListener("click",()=>{
+    if (typeof hanzPlaySound === "function") hanzPlaySound("navigation");
+    title.textContent=page[0];
+    description.textContent=page[1];
+
+    pages.forEach((item,i)=>{
+      document.getElementById(item[3]).hidden=i!==index;
+    });
+
+    navigation.querySelectorAll("button").forEach(b=>{
+      b.classList.remove("active");
+      b.setAttribute("aria-current","false");
+    });
+
+    button.classList.add("active");
+    button.setAttribute("aria-current","page");
+
+    if(index===2 && typeof drawHistoricalChart==="function"){
+      requestAnimationFrame(()=>{
+        requestAnimationFrame(()=>drawHistoricalChart());
+      });
+    }
+  });
+
+  navigation.appendChild(button);
+});
+
+navigation.querySelector("button").click();
+</script>
+
+<script>
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error=>console.warn("Service Worker:",error));
+  });
+}
+</script>
+</body>
+</html>

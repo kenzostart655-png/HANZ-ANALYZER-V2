@@ -1,0 +1,5 @@
+.git/
+backup/
+*.partial
+server*.log
+server*.pid
